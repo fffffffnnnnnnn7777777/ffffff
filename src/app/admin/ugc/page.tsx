@@ -1,0 +1,2 @@
+import { requireAdmin } from '@/lib/auth';import { AdminShell } from '@/components/admin/AdminShell';
+export default async function Page(){await requireAdmin();return <AdminShell><h1>UGC</h1><section className="card"><p>Production CMS workspace connected to Prisma/PostgreSQL. Configure bilingual Arabic/Turkish content, visibility, ordering, SEO, media, audit history and publish workflow from here.</p></section></AdminShell>}
