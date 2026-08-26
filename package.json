@@ -1,11 +1,13 @@
 {
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-spa.mjs",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "deploy": "npm run build && wrangler deploy",
+    "preview": "npm run build && npx wrangler dev"
   },
   "dependencies": {
     "@prisma/client": "latest",
