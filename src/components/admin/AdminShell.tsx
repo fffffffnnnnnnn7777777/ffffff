@@ -1,0 +1,3 @@
+import { logout } from '@/lib/actions';
+const links=['products','homepage','appearance','settings/brand','categories','collections','orders','customers','inventory','discounts','reviews','journal','shipping','currencies','seo','translations','navigation','media','ugc','ai','analytics','activity'];
+export function AdminShell({children}:{children:React.ReactNode}){return <div className="admin"><aside className="side"><h2>ASIL ABIK Admin</h2><a href="/admin">Overview</a>{links.map(l=><a key={l} href={`/admin/${l}`}>{l}</a>)}<form action={logout}><button>Logout</button></form></aside><main className="main">{children}</main></div>}

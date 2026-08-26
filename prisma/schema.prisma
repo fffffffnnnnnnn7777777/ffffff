@@ -1,0 +1,35 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum Role { ADMIN EDITOR MANAGER }
+enum PublishStatus { DRAFT PUBLISHED SCHEDULED HIDDEN }
+enum OrderStatus { PENDING PAID PROCESSING PACKED SHIPPED DELIVERED CANCELLED REFUNDED }
+enum MediaType { IMAGE VIDEO }
+
+model User { id String @id @default(cuid()) email String @unique name String? passwordHash String role Role @default(EDITOR) sessions Session[] auditLogs AuditLog[] createdAt DateTime @default(now()) }
+model Session { id String @id @default(cuid()) userId String expiresAt DateTime token String @unique user User @relation(fields:[userId], references:[id], onDelete:Cascade) }
+model Product { id String @id @default(cuid()) slug String @unique sku String @unique barcode String? price Decimal compareAtPrice Decimal? inventory Int @default(0) lowStockThreshold Int @default(5) status PublishStatus @default(DRAFT) categoryId String? collectionId String? materialId String? translations Json colors Json tags String[] mood String? occasion String? seo Json media ProductMedia[] variants ProductVariant[] orderItems OrderItem[] category Category? @relation(fields:[categoryId], references:[id]) collection Collection? @relation(fields:[collectionId], references:[id]) material Material? @relation(fields:[materialId], references:[id]) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model ProductVariant { id String @id @default(cuid()) productId String title Json sku String inventory Int price Decimal? product Product @relation(fields:[productId], references:[id], onDelete:Cascade) }
+model Category { id String @id @default(cuid()) slug String @unique translations Json image String? sortOrder Int @default(0) visible Boolean @default(true) seo Json products Product[] }
+model Collection { id String @id @default(cuid()) slug String @unique type String @default("featured") translations Json coverImage String? banner String? sortOrder Int @default(0) visible Boolean @default(true) seo Json products Product[] }
+model Color { id String @id @default(cuid()) name Json hex String }
+model Material { id String @id @default(cuid()) name Json care Json products Product[] }
+model Customer { id String @id @default(cuid()) email String @unique name String? phone String? country String? status String @default("active") loyaltyPoints Int @default(0) orders Order[] reviews Review[] wishlists Wishlist[] }
+model Order { id String @id @default(cuid()) customerId String total Decimal currency String paymentStatus OrderStatus @default(PENDING) fulfillmentStatus OrderStatus @default(PENDING) shippingAddress Json country String trackingNumber String? items OrderItem[] customer Customer @relation(fields:[customerId], references:[id]) createdAt DateTime @default(now()) }
+model OrderItem { id String @id @default(cuid()) orderId String productId String quantity Int price Decimal order Order @relation(fields:[orderId], references:[id], onDelete:Cascade) product Product @relation(fields:[productId], references:[id]) }
+model Review { id String @id @default(cuid()) customerId String productId String rating Int body String status String @default("pending") reply String? customer Customer @relation(fields:[customerId], references:[id]) }
+model Discount { id String @id @default(cuid()) code String @unique type String value Decimal startsAt DateTime? endsAt DateTime? usageLimit Int? customerLimit Int? active Boolean @default(true) rules Json }
+model GiftCard { id String @id @default(cuid()) code String @unique value Decimal currency String expiresAt DateTime? used Decimal @default(0) status String @default("active") }
+model Inventory { id String @id @default(cuid()) sku String delta Int reason String createdAt DateTime @default(now()) }
+model Journal { id String @id @default(cuid()) slug String @unique type String translations Json cover String? images Json seo Json author String publishDate DateTime? status PublishStatus @default(DRAFT) }
+model Translation { id String @id @default(cuid()) namespace String key String values Json status String @default("missing") @@unique([namespace,key]) }
+model HomepageSection { id String @id @default(cuid()) type String title Json content Json visible Boolean @default(true) sortOrder Int @default(0) status PublishStatus @default(PUBLISHED) }
+model Media { id String @id @default(cuid()) url String type MediaType mime String alt Json metadata Json createdAt DateTime @default(now()) productMedia ProductMedia[] }
+model ProductMedia { id String @id @default(cuid()) productId String mediaId String role String @default("gallery") sortOrder Int @default(0) product Product @relation(fields:[productId], references:[id], onDelete:Cascade) media Media @relation(fields:[mediaId], references:[id], onDelete:Cascade) }
+model ShippingZone { id String @id @default(cuid()) name String countries String[] rates Json freeThreshold Decimal? currency String estimatedDelivery String active Boolean @default(true) }
+model Currency { code String @id symbol String exchangeRate Decimal decimalPlaces Int @default(2) enabled Boolean @default(true) isDefault Boolean @default(false) }
+model Country { code String @id name Json enabled Boolean @default(true) }
+model Navigation { id String @id @default(cuid()) label Json href String visible Boolean @default(true) sortOrder Int @default(0) parentId String? megaMenu Json? }
+model Setting { key String @id value Json updatedAt DateTime @updatedAt }
+model Wishlist { id String @id @default(cuid()) customerId String productIds String[] customer Customer @relation(fields:[customerId], references:[id]) }
+model AuditLog { id String @id @default(cuid()) userId String? entity String entityId String action String before Json? after Json? createdAt DateTime @default(now()) user User? @relation(fields:[userId], references:[id]) }
